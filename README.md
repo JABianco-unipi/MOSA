@@ -131,11 +131,7 @@ python seg_main.py --mode experiment \
 
 In experiment mode, MOSA generates seeds from the reference masks, evaluates the parameter grid on the validation patients, and tests the highest-scoring configuration on a separate patient subset. Configure the number of splits, foreground/background seed counts, random seeds, and parameter grids in the [experiment settings](config/experiments_config.py). Keep `USE_COMBO_POINTS = False` when running Region Growing or `all` in experiment mode.
 
-Run all registered methods on the same splits and seed configurations, then compare their Dice scores in the [analysis notebook](#analyze-the-results).
-
-```bash
-python seg_main.py --mode experiment --algorithm all
-```
+Compare Dice scores across methods evaluated on the same splits and seed counts in the [analysis notebook](#analyze-the-results).
 
 Raw and enhanced runs can coexist. Each saves CSV summaries under `MES_experiments/<set>/<validation-or-test>/results/seeds_fg<N>_bg<M>/`, in the `raw/` or `enhanced/` subdirectory. `experiments_log.json` records completed runs so you can resume an interrupted experiment.
 
