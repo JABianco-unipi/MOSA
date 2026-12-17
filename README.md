@@ -28,7 +28,7 @@ git clone https://github.com/JABianco-unipi/MOSA.git
 cd MOSA
 ```
 
-Create an environment with Python 3.12. Interactive visualization requires a desktop session and a Python installation with Tk support. Python and the shared dependency versions follow SLImTAG. [SLImTAG requirements](https://github.com/GDelCorso/SLImTAG#requirements) · [Core dependencies](https://github.com/GDelCorso/SLImTAG/blob/main/requirements-core.txt) · [Biomedical dependencies](https://github.com/GDelCorso/SLImTAG/blob/main/requirements-biomedical.txt)
+Create an environment with Python 3.12. Interactive visualization requires a desktop session and a Python installation with Tk support.
 
 ```bash
 python3.12 -m venv .venv
@@ -40,7 +40,7 @@ python -m pip install numpy==2.3.1 scipy==1.17.0 pillow==12.0.0 pynrrd==1.1.3 \
 
 ### PyTorch and SAM
 
-The CLI loads PyTorch and SAM for every method. Choose one PyTorch installation command for your platform. [SLImTAG SAM dependencies](https://github.com/GDelCorso/SLImTAG/blob/main/requirements-sam.txt) · [PyTorch 2.5.1 installation commands](https://pytorch.org/get-started/previous-versions/#v251)
+The CLI loads PyTorch and SAM for every method. Choose one PyTorch installation command for your platform. [PyTorch 2.5.1 installation commands](https://pytorch.org/get-started/previous-versions/#v251)
 
 **macOS on Apple silicon**
 
