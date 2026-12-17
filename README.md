@@ -2,7 +2,7 @@
 
 **Modular Operator-guided Segmentation and Assessment**
 
-MOSA is an extensible research framework for segmenting lesions in CT scans. It supports interactive seed placement on CT slices and reproducible experiments that compare predicted masks with reference masks using the Dice similarity coefficient. The framework uses the same visualization and evaluation workflows for its integrated methods and [newly registered algorithms](#extending-mosa).
+MOSA is an extensible research framework for segmenting lesions in CT scans. It supports interactive seed placement on CT slices and reproducible experiments that compare predicted masks with reference masks using the Dice similarity coefficient.
 
 ![Animated comparison of Random Walker, Region Growing, and SAM ViT-L on the same CT slice](docs/media/segmentation-methods.gif)
 
@@ -21,12 +21,16 @@ To add another method, see [Extending MOSA](#extending-mosa).
 
 ## Set up the project
 
-Clone MOSA and run the commands below from the repository root. If you already have the project open in VS Code, use the integrated terminal in that folder and start with the virtual environment.
+Clone MOSA and open a terminal in the repository root. If the project is already open in VS Code, use the integrated terminal and start with the environment setup.
 
 ```bash
 git clone https://github.com/JABianco-unipi/MOSA.git
 cd MOSA
+```
 
+Create an environment with Python 3.12. Interactive visualization requires a desktop session and a Python installation with Tk support. Python and the shared dependency versions follow SLImTAG. [SLImTAG requirements](https://github.com/GDelCorso/SLImTAG#requirements) · [Core dependencies](https://github.com/GDelCorso/SLImTAG/blob/main/requirements-core.txt) · [Biomedical dependencies](https://github.com/GDelCorso/SLImTAG/blob/main/requirements-biomedical.txt)
+
+```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
@@ -34,11 +38,9 @@ python -m pip install numpy==2.3.1 scipy==1.17.0 pillow==12.0.0 pynrrd==1.1.3 \
   pandas scikit-image scikit-learn pyamg matplotlib SimpleITK tqdm
 ```
 
-Python 3.12 and the shared dependency versions follow SLImTAG. The remaining packages support MOSA's CT loading, segmentation, and experiment workflows. Interactive visualization needs a desktop session and a Python installation with Tk support. [SLImTAG requirements](https://github.com/GDelCorso/SLImTAG#requirements) · [Core dependencies](https://github.com/GDelCorso/SLImTAG/blob/main/requirements-core.txt) · [Biomedical dependencies](https://github.com/GDelCorso/SLImTAG/blob/main/requirements-biomedical.txt)
-
 ### PyTorch and SAM
 
-Install the PyTorch build for your platform. The CLI imports PyTorch and SAM at startup for all methods. [SLImTAG SAM dependencies](https://github.com/GDelCorso/SLImTAG/blob/main/requirements-sam.txt) · [PyTorch 2.5.1 installation commands](https://pytorch.org/get-started/previous-versions/#v251)
+The CLI loads PyTorch and SAM for every method. Choose one PyTorch installation command for your platform. [SLImTAG SAM dependencies](https://github.com/GDelCorso/SLImTAG/blob/main/requirements-sam.txt) · [PyTorch 2.5.1 installation commands](https://pytorch.org/get-started/previous-versions/#v251)
 
 **macOS on Apple silicon**
 
@@ -58,11 +60,13 @@ python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://downl
 python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
 ```
 
-Then install Segment Anything in the same environment. MOSA uses CUDA for SAM when PyTorch detects a compatible GPU and uses the CPU otherwise.
+Then install Segment Anything in the same environment.
 
 ```bash
 python -m pip install segment-anything==1.0
 ```
+
+MOSA uses CUDA for SAM when PyTorch detects a compatible GPU and uses the CPU otherwise.
 
 ### SAM checkpoints
 
@@ -86,11 +90,13 @@ MES_images/
 └── case_002_seg.nrrd
 ```
 
+Run the loader to align each reference mask with its CT volume and rebuild `MES_PROFILES/` and `MES_raw_data_profiles/`.
+
 ```bash
 python -m loading.loader_main
 ```
 
-The loader aligns each mask to its CT volume and rebuilds `MES_PROFILES/` and `MES_raw_data_profiles/`. The first directory contains display slices, masks, and `summary.csv`. The second contains the raw CT values. Supply your own dataset and model weights locally.
+`MES_PROFILES/` contains display slices, masks, and `summary.csv`. `MES_raw_data_profiles/` contains the raw CT values.
 
 ## Run MOSA from the terminal
 
@@ -104,7 +110,7 @@ Choose one mode and use a name from [Integrated segmentation methods](#integrate
 
 | Accepted options | Effect |
 | --- | --- |
-| `-en` or `--enhance` | Apply HU-based enhancement |
+| `-en` or `--enhance` | Apply [HU-based enhancement](#hu-based-enhancement) |
 | `-r` or `--reset-enhance` | Recalculate the HU parameters. Requires enhancement to be enabled. |
 
 ### Interactive segmentation
@@ -120,6 +126,8 @@ MPLBACKEND=TkAgg python seg_main.py \
 
 ### Automated experiments
 
+MOSA generates seeds from the reference masks, selects the highest-scoring parameter configuration on the validation patients, and evaluates it on a separate test subset. Set the number of splits, foreground/background seed counts, random seeds, and parameter grids in the [experiment settings](config/experiments_config.py) before running the commands. Keep `USE_COMBO_POINTS = False` when running Region Growing or `all`.
+
 ```bash
 # Use the original CT intensities
 python seg_main.py --mode experiment --algorithm random_walk_2D
@@ -129,11 +137,9 @@ python seg_main.py --mode experiment \
   --algorithm random_walk_2D -en
 ```
 
-In experiment mode, MOSA generates seeds from the reference masks, evaluates the parameter grid on the validation patients, and tests the highest-scoring configuration on a separate patient subset. Configure the number of splits, foreground/background seed counts, random seeds, and parameter grids in the [experiment settings](config/experiments_config.py). Keep `USE_COMBO_POINTS = False` when running Region Growing or `all` in experiment mode.
+Raw and enhanced runs can coexist. Each saves CSV summaries under `MES_experiments/<set>/<validation-or-test>/results/seeds_fg<N>_bg<M>/`, in the `raw/` or `enhanced/` subdirectory. `experiments_log.json` records completed runs so you can resume an interrupted experiment.
 
 Compare Dice scores across methods evaluated on the same splits and seed counts in the [analysis notebook](#analyze-the-results).
-
-Raw and enhanced runs can coexist. Each saves CSV summaries under `MES_experiments/<set>/<validation-or-test>/results/seeds_fg<N>_bg<M>/`, in the `raw/` or `enhanced/` subdirectory. `experiments_log.json` records completed runs so you can resume an interrupted experiment.
 
 ## HU-based enhancement
 
