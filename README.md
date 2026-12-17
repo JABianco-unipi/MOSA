@@ -95,11 +95,12 @@ The loader aligns each mask to its CT volume and rebuilds `MES_PROFILES/` and `M
 ## Run MOSA from the terminal
 
 ```text
-python seg_main.py --mode {visualize,experiment} --algorithm ALGORITHM
+python seg_main.py --mode {visualize,experiment}
+                   --algorithm {ALGORITHM,all}
                    [-en [-r]]
 ```
 
-Choose one mode and replace `ALGORITHM` with a name from [Integrated segmentation methods](#integrated-segmentation-methods). Square brackets indicate optional arguments. The examples below are ready to copy into Bash or Zsh.
+Choose one mode and use a name from [Integrated segmentation methods](#integrated-segmentation-methods) or `all` to run every registered method. `all` is available in both modes. Square brackets indicate optional arguments. The examples below are ready to copy into Bash or Zsh.
 
 | Accepted options | Effect |
 | --- | --- |
