@@ -2,7 +2,7 @@
 
 **Modular Operator-guided Segmentation and Assessment**
 
-MOSA is an extensible research framework for segmenting pleural lesions in CT scans. It supports interactive seed placement on CT slices and reproducible experiments that compare predicted masks with reference masks using the Dice similarity coefficient. The framework uses the same visualization and evaluation workflows for its integrated methods and [newly registered algorithms](#extending-mosa).
+MOSA is an extensible research framework for segmenting lesions in CT scans. It supports interactive seed placement on CT slices and reproducible experiments that compare predicted masks with reference masks using the Dice similarity coefficient. The framework uses the same visualization and evaluation workflows for its integrated methods and [newly registered algorithms](#extending-mosa).
 
 ![Animated comparison of Random Walker, Region Growing, and SAM ViT-L on the same CT slice](docs/media/segmentation-methods.gif)
 
@@ -10,14 +10,14 @@ The demo shows reference masks, seed placement, and segmentation outputs on the 
 
 ## Integrated segmentation methods
 
-| Integrated method | Input | `--algorithm` |
+| Integrated method | Input | `ALGORITHM` |
 | --- | --- | --- |
 | Region Growing | CT slice | `region_growing` |
 | Random Walker 2D | CT slice | `random_walk_2D` |
 | Random Walker 3D | CT volume | `random_walk_3D` |
 | Segment Anything Model (SAM) | CT slice | `sam` |
 
-Use `--algorithm all` to select every registered method. [Algorithm registry](config/algorithm_config.py)
+To add another method, see [Extending MOSA](#extending-mosa).
 
 ## Set up the project
 
@@ -94,26 +94,46 @@ The loader aligns each mask to its CT volume and rebuilds `MES_PROFILES/` and `M
 
 ## Run MOSA from the terminal
 
+```text
+python seg_main.py --mode {visualize,experiment}
+                   --algorithm {ALGORITHM,all}
+                   [-en [-r]]
+```
+
+Choose one mode and use a name from [Integrated segmentation methods](#integrated-segmentation-methods) or `all` to run every registered method. Square brackets indicate optional arguments. The examples below are ready to copy into Bash or Zsh.
+
+| Accepted options | Effect |
+| --- | --- |
+| `-en` or `--enhance` | Apply HU-based enhancement |
+| `-r` or `--reset-enhance` | Recalculate the HU parameters. Requires enhancement to be enabled. |
+
 ### Interactive segmentation
 
 ```bash
-MPLBACKEND=TkAgg python seg_main.py --mode visualize --algorithm random_walk_2D
+MPLBACKEND=TkAgg python seg_main.py \
+  --mode visualize --algorithm random_walk_2D
 ```
 
 1. In the file picker, open a PNG from `MES_PROFILES/<case>/Original/Slices/`.
 2. Click to place a foreground seed or Shift-click for a background seed. Press Enter to confirm or Backspace/Delete to undo the last seed.
 3. Enter the algorithm parameters in the terminal. The result window shows the reference overlay and the predicted masks.
 
-### Validation and test experiments
+### Automated experiments
 
 ```bash
+# Use the original CT intensities
 python seg_main.py --mode experiment --algorithm random_walk_2D
-python seg_main.py --mode experiment --algorithm random_walk_2D --enhance
+
+# Apply HU-based enhancement
+python seg_main.py --mode experiment \
+  --algorithm random_walk_2D -en
 ```
 
 In experiment mode, MOSA generates seeds from the reference masks, evaluates the parameter grid on the validation patients, and tests the highest-scoring configuration on a separate patient subset. Configure the number of splits, foreground/background seed counts, random seeds, and parameter grids in the [experiment settings](config/experiments_config.py). Keep `USE_COMBO_POINTS = False` when running Region Growing or `all` in experiment mode.
 
-Both runs can coexist. Each saves CSV summaries under `MES_experiments/<set>/<validation-or-test>/results/seeds_fg<N>_bg<M>/`, in the `raw/` or `enhanced/` subdirectory. `experiments_log.json` records completed runs so you can resume an interrupted experiment.
+Compare Dice scores across methods evaluated on the same splits and seed counts in the [analysis notebook](#analyze-the-results).
+
+Raw and enhanced runs can coexist. Each saves CSV summaries under `MES_experiments/<set>/<validation-or-test>/results/seeds_fg<N>_bg<M>/`, in the `raw/` or `enhanced/` subdirectory. `experiments_log.json` records completed runs so you can resume an interrupted experiment.
 
 ## HU-based enhancement
 
@@ -121,7 +141,18 @@ Both runs can coexist. Each saves CSV summaries under `MES_experiments/<set>/<va
 
 MOSA samples Hounsfield units (HU) from mask pixels with at least one background pixel in their 3×3 neighborhood. It uses those samples to estimate the center and scale of an intensity transform applied before segmentation. In experiment mode, those parameters are estimated from the validation patients and reused for the corresponding test patients.
 
-Use `--enhance` in either mode to enable this step. To recompute cached enhancement parameters for an experiment, use `--enhance --reset-enhance`.
+Use `-en` in either mode to apply the transform. MOSA reuses matching HU parameters from `regolator/regolator.csv` when they are available and estimates them from the reference masks on the first run.
+
+### Recalculate enhancement parameters
+
+Use `-en -r` to estimate the HU parameters again, for example after updating the reference masks used for sampling. The new parameters replace the cached values for the profiles or splits processed by the command.
+
+```bash
+python seg_main.py --mode experiment \
+  --algorithm random_walk_2D -en -r
+```
+
+In experiment mode, the reset clears the completion records for enhanced runs. The selected algorithm runs again for the configured splits and seed counts, overwriting their summaries in `enhanced/`.
 
 ## Analyze the results
 
