@@ -1,0 +1,17 @@
+# Python and local editor files
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
+
+# External data, model weights, and generated results
+/MES_images/*
+!/MES_images/put_nrrd_here
+/models/*
+!/models/put_models_here
+/MES_PROFILES/
+/MES_raw_data_profiles/
+/MES_experiments/
+/regolator/regolator.csv
