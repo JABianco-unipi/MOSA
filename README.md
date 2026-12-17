@@ -10,14 +10,14 @@ The demo shows reference masks, seed placement, and segmentation outputs on the 
 
 ## Integrated segmentation methods
 
-| Integrated method | Input | `--algorithm` |
+| Integrated method | Input | `ALGORITHM` |
 | --- | --- | --- |
 | Region Growing | CT slice | `region_growing` |
 | Random Walker 2D | CT slice | `random_walk_2D` |
 | Random Walker 3D | CT volume | `random_walk_3D` |
 | Segment Anything Model (SAM) | CT slice | `sam` |
 
-Use `--algorithm all` to select every registered method. [Algorithm registry](config/algorithm_config.py)
+To add another method, see [Extending MOSA](#extending-mosa).
 
 ## Set up the project
 
@@ -117,7 +117,7 @@ MPLBACKEND=TkAgg python seg_main.py \
 2. Click to place a foreground seed or Shift-click for a background seed. Press Enter to confirm or Backspace/Delete to undo the last seed.
 3. Enter the algorithm parameters in the terminal. The result window shows the reference overlay and the predicted masks.
 
-### Validation and test experiments
+### Automated experiments
 
 ```bash
 # Use the original CT intensities
@@ -130,7 +130,13 @@ python seg_main.py --mode experiment \
 
 In experiment mode, MOSA generates seeds from the reference masks, evaluates the parameter grid on the validation patients, and tests the highest-scoring configuration on a separate patient subset. Configure the number of splits, foreground/background seed counts, random seeds, and parameter grids in the [experiment settings](config/experiments_config.py). Keep `USE_COMBO_POINTS = False` when running Region Growing or `all` in experiment mode.
 
-Both runs can coexist. Each saves CSV summaries under `MES_experiments/<set>/<validation-or-test>/results/seeds_fg<N>_bg<M>/`, in the `raw/` or `enhanced/` subdirectory. `experiments_log.json` records completed runs so you can resume an interrupted experiment.
+Run all registered methods on the same splits and seed configurations, then compare their Dice scores in the [analysis notebook](#analyze-the-results).
+
+```bash
+python seg_main.py --mode experiment --algorithm all
+```
+
+Raw and enhanced runs can coexist. Each saves CSV summaries under `MES_experiments/<set>/<validation-or-test>/results/seeds_fg<N>_bg<M>/`, in the `raw/` or `enhanced/` subdirectory. `experiments_log.json` records completed runs so you can resume an interrupted experiment.
 
 ## HU-based enhancement
 
