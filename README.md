@@ -100,7 +100,7 @@ python seg_main.py --mode {visualize,experiment}
                    [-en [-r]]
 ```
 
-Choose one mode and use a name from [Integrated segmentation methods](#integrated-segmentation-methods) or `all` to run every registered method. `all` is available in both modes. Square brackets indicate optional arguments. The examples below are ready to copy into Bash or Zsh.
+Choose one mode and use a name from [Integrated segmentation methods](#integrated-segmentation-methods) or `all` to run every registered method. Square brackets indicate optional arguments. The examples below are ready to copy into Bash or Zsh.
 
 | Accepted options | Effect |
 | --- | --- |
