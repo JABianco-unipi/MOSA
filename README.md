@@ -70,7 +70,9 @@ MOSA uses CUDA for SAM when PyTorch detects a compatible GPU and uses the CPU ot
 
 ### SAM checkpoints
 
-Download the checkpoint for the SAM model you want to run and place it in `models/` with its original filename. The default experiment configuration uses ViT-B. Other models can be selected interactively or configured in `sam_parameters["model_names"]`. [Official SAM checkpoints](https://github.com/facebookresearch/segment-anything#model-checkpoints) · [Experiment settings](config/experiments_config.py)
+Select SAM with `--algorithm sam`. The `sam` entry maps `SAMInputType` to `SAMSegmentation`. [Algorithm registry](config/algorithm_config.py)
+
+Download the checkpoint for the model you want to run and place it in `models/` with its original filename. Experiments use ViT-B by default. You can choose among installed models interactively or set `sam_parameters["model_names"]` for experiments. [Official SAM checkpoints](https://github.com/facebookresearch/segment-anything#model-checkpoints)
 
 | Model | Checkpoint file |
 | --- | --- |
